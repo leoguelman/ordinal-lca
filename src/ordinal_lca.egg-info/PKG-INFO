@@ -1,0 +1,111 @@
+Metadata-Version: 2.4
+Name: ordinal-lca
+Version: 0.1.0
+Summary: Ordinal latent class regression with analytically marginalized classes.
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: numpy>=1.24
+Requires-Dist: pandas>=2.0
+Requires-Dist: scipy>=1.10
+Requires-Dist: scikit-learn>=1.3
+Requires-Dist: jax>=0.4
+Requires-Dist: jaxopt>=0.8
+Provides-Extra: test
+Requires-Dist: pytest>=8; extra == "test"
+
+# ordinal-lca
+
+`ordinal-lca` is a minimal, production-usable Python package for ordinal
+latent class regression with concomitant covariates. It fits latent classes
+using full-batch JAX/JAXopt optimization while analytically marginalizing the
+respondent-level class with `logsumexp`.
+
+The authoritative model specification is in
+[docs/model_spec.md](docs/model_spec.md).
+
+## Installation
+
+Create an environment with the tested pins:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-lock.txt
+python -m pip install -e .
+```
+
+For development:
+
+```bash
+python -m pip install -e ".[test]"
+python -m pytest -m "not slow"
+python -m pytest -m slow
+```
+
+## Basic Workflow
+
+1. Use `SurveyPreprocessor` to encode ordinal items and transform covariates.
+2. Use `fit_class_grid` to screen candidate class counts.
+3. Review convergence, restart stability, BIC, validation likelihood, class
+   size, entropy, and item profiles.
+4. Refit the selected `K` on all observations with more restarts.
+5. Export posterior probabilities, modal assignments, item profiles,
+   membership coefficients, diagnostics, and the JSON model state.
+
+A complete script is available at
+[examples/fit_survey.py](examples/fit_survey.py).
+
+```bash
+python examples/fit_survey.py survey.csv --output-dir outputs/survey_lca
+```
+
+## Model Summary
+
+The MVP assumes:
+
+- `Y` is an `N x J` ordinal response matrix with values `0, ..., C - 1`.
+- Missing responses are encoded as `-1`.
+- `X` is an `N x P` dense numeric covariate matrix with no intercept column.
+- Covariates predict latent class membership only.
+- Item responses follow an ordered-logistic measurement model within class.
+- Item cutpoints are shared across classes.
+- Class/item locations are represented with a zero-sum Helmert
+  parameterization.
+- The respondent-level latent class is marginalized analytically.
+
+## Important Limitations
+
+- Covariates enter class membership only.
+- The MVP uses shared item cutpoints across classes.
+- The MVP assumes a common response scale across items.
+- Local independence is assumed within class.
+- Weak classes and local optima require multiple starts.
+- Modal class labels do not represent certainty; always inspect posterior
+  probabilities.
+- Information criteria from penalized estimates are approximate.
+- This is a one-step concomitant-variable model, not a corrected three-step
+  analysis.
+- Direct item effects and differential item functioning are not included.
+
+## Large Datasets
+
+For data on the order of tens of thousands of respondents, see
+[docs/large_dataset_workflow.md](docs/large_dataset_workflow.md). The benchmark
+harness in [benchmarks/benchmark_target_scale.py](benchmarks/benchmark_target_scale.py)
+measures data transfer, JIT compilation, objective/gradient evaluation, limited
+LBFGS, batched prediction, and measurable memory at `N = 77_000`, `J = 10`,
+`P = 50`, `C = 5`, and `K in {3, 5, 7}`.
+
+## Outputs
+
+The estimator can save and reload numerical state without relying only on
+pickle:
+
+```python
+model.save("ordinal_lca_model.json")
+reloaded = OrdinalLCA.load("ordinal_lca_model.json")
+```
+
+For fitted survey pipelines, the example saves the `SurveyPreprocessor` with
+standard-library `pickle` because it contains a fitted scikit-learn
+`ColumnTransformer`.

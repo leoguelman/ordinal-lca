@@ -1,0 +1,24 @@
+# Tested environment pins for ordinal-lca.
+# Generated from the active test environment on 2026-06-22.
+#
+# Direct runtime/test dependencies
+jax==0.10.0
+jaxlib==0.10.0
+jaxopt==0.8.5
+numpy==2.3.5
+pandas==2.3.3
+pytest==9.0.2
+scikit-learn==1.8.0
+scipy==1.15.3
+
+# Transitive dependencies used by the direct packages above
+joblib==1.5.3
+ml_dtypes==0.5.4
+opt_einsum==3.4.0
+packaging==26.2
+pluggy==1.6.0
+python-dateutil==2.9.0.post0
+pytz==2026.2
+six==1.17.0
+threadpoolctl==3.6.0
+tzdata==2026.2

@@ -1,0 +1,485 @@
+{
+  "started_at": "2026-06-22T16:14:45.183889+00:00",
+  "host": {
+    "python": "3.12.2",
+    "platform": "macOS-26.4.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm"
+  },
+  "jax": {
+    "jax_version": "0.10.0",
+    "default_backend": "cpu",
+    "selected_devices": [
+      {
+        "id": 0,
+        "platform": "cpu",
+        "device_kind": "cpu"
+      }
+    ],
+    "all_devices": [
+      {
+        "id": 0,
+        "platform": "cpu",
+        "device_kind": "cpu"
+      }
+    ]
+  },
+  "config": {
+    "n_samples": 77000,
+    "n_items": 10,
+    "n_covariates": 50,
+    "n_categories": 5,
+    "k_values": [
+      3,
+      5,
+      7
+    ],
+    "dtype": "float64",
+    "objective_repeats": 5,
+    "gradient_repeats": 3,
+    "lbfgs_iterations": 5,
+    "prediction_batch_size": 4096,
+    "seed": 20260622,
+    "missing_rate": 0.02
+  },
+  "performance_audit": [
+    {
+      "constraint": "No Python loop over N in response likelihood.",
+      "status": "pass",
+      "evidence": "response_log_likelihood_by_class loops over item_idx only."
+    },
+    {
+      "constraint": "No N x J x K x C temporary.",
+      "status": "pass",
+      "evidence": "Core stores K x J x C log_probs and accumulates N x K row_ll."
+    },
+    {
+      "constraint": "Item probabilities calculated once per parameter evaluation.",
+      "status": "pass",
+      "evidence": "ordered_log_probabilities is called once before the item loop."
+    },
+    {
+      "constraint": "Response likelihood accumulated item by item into N x K.",
+      "status": "pass",
+      "evidence": "Each item gathers from K x C and adds to row_ll."
+    },
+    {
+      "constraint": "Membership logits use matrix multiplication.",
+      "status": "pass",
+      "evidence": "membership_log_probabilities uses X_aug @ coefficients."
+    },
+    {
+      "constraint": "Dataset arrays are transferred once per fit.",
+      "status": "pass",
+      "evidence": "fit_with_restarts device_puts Y/X before the restart loop."
+    },
+    {
+      "constraint": "JIT compilation is reused across identical-shape restarts.",
+      "status": "pass",
+      "evidence": "Compiled objective/grad closures are created before restarts."
+    },
+    {
+      "constraint": "Prediction uses configurable row batches.",
+      "status": "pass",
+      "evidence": "OrdinalLCA._batch_response_covariates yields row batches."
+    }
+  ],
+  "benchmarks": [
+    {
+      "device": {
+        "id": 0,
+        "platform": "cpu",
+        "device_kind": "cpu"
+      },
+      "n_classes": 3,
+      "shapes": {
+        "Y": [
+          77000,
+          10
+        ],
+        "X": [
+          77000,
+          50
+        ],
+        "A": [
+          51,
+          2
+        ],
+        "D": [
+          2,
+          10
+        ],
+        "cutpoint_base": [
+          10
+        ],
+        "cutpoint_gap_raw": [
+          10,
+          3
+        ],
+        "largest_core_temporary": {
+          "response_accumulator": [
+            77000,
+            3
+          ],
+          "item_probabilities": [
+            3,
+            10,
+            5
+          ]
+        }
+      },
+      "memory": {
+        "after_data_transfer": {
+          "process_peak_rss_mb": 458.5,
+          "device_memory_stats": {}
+        },
+        "after_first_jit_eval": {
+          "process_peak_rss_mb": 590.28125,
+          "device_memory_stats": {}
+        },
+        "after_gradient_eval": {
+          "process_peak_rss_mb": 688.96875,
+          "device_memory_stats": {}
+        },
+        "after_limited_lbfgs": {
+          "process_peak_rss_mb": 1210.53125,
+          "device_memory_stats": {}
+        },
+        "after_prediction": {
+          "process_peak_rss_mb": 1236.390625,
+          "device_memory_stats": {}
+        }
+      },
+      "timings": {
+        "data_transfer_seconds": 0.006539334077388048,
+        "first_jit_compile_plus_eval_seconds": 0.3784077912569046,
+        "steady_objective_eval_seconds": {
+          "repeats": 5,
+          "seconds": [
+            0.0013940827921032906,
+            0.0015706666745245457,
+            0.0013720830902457237,
+            0.0014851666055619717,
+            0.00141158327460289
+          ],
+          "mean_seconds": 0.0014467164874076843,
+          "median_seconds": 0.00141158327460289,
+          "min_seconds": 0.0013720830902457237,
+          "max_seconds": 0.0015706666745245457
+        },
+        "objective_and_gradient_eval_seconds": {
+          "repeats": 3,
+          "seconds": [
+            0.0033192080445587635,
+            0.0031902091577649117,
+            0.0033350829035043716
+          ],
+          "mean_seconds": 0.0032815000352760157,
+          "median_seconds": 0.0033192080445587635,
+          "min_seconds": 0.0031902091577649117,
+          "max_seconds": 0.0033350829035043716
+        },
+        "limited_iteration_lbfgs_seconds": 3.504714250098914,
+        "batched_prior_prediction_seconds": 0.16177741577848792,
+        "batched_posterior_prediction_seconds": 1.2185567496344447
+      },
+      "outputs": {
+        "first_objective": 13.560334634143349,
+        "first_gradient_norm": 0.015472069010830676,
+        "unpenalized_total_log_likelihood": -1044088.9438335653,
+        "objective_from_objective_ll": 13.560334634143349,
+        "lbfgs": {
+          "error": 0.00489607892236007,
+          "failed_linesearch": false,
+          "gradient_norm": 0.00489607892236007,
+          "iterations": 5,
+          "objective": 13.55945285168072
+        },
+        "prior_prediction_shape": [
+          77000,
+          3
+        ],
+        "posterior_prediction_shape": [
+          77000,
+          3
+        ],
+        "posterior_row_sum_max_abs_error": 1.9984014443252818e-15
+      },
+      "chunked_objective": {
+        "implemented": false,
+        "reason": "This benchmark harness first measures exact full-batch fitting. No chunked objective is enabled unless target-scale peak memory is shown to be problematic in benchmark output."
+      }
+    },
+    {
+      "device": {
+        "id": 0,
+        "platform": "cpu",
+        "device_kind": "cpu"
+      },
+      "n_classes": 5,
+      "shapes": {
+        "Y": [
+          77000,
+          10
+        ],
+        "X": [
+          77000,
+          50
+        ],
+        "A": [
+          51,
+          4
+        ],
+        "D": [
+          4,
+          10
+        ],
+        "cutpoint_base": [
+          10
+        ],
+        "cutpoint_gap_raw": [
+          10,
+          3
+        ],
+        "largest_core_temporary": {
+          "response_accumulator": [
+            77000,
+            5
+          ],
+          "item_probabilities": [
+            5,
+            10,
+            5
+          ]
+        }
+      },
+      "memory": {
+        "after_data_transfer": {
+          "process_peak_rss_mb": 1236.390625,
+          "device_memory_stats": {}
+        },
+        "after_first_jit_eval": {
+          "process_peak_rss_mb": 1236.390625,
+          "device_memory_stats": {}
+        },
+        "after_gradient_eval": {
+          "process_peak_rss_mb": 1236.390625,
+          "device_memory_stats": {}
+        },
+        "after_limited_lbfgs": {
+          "process_peak_rss_mb": 1362.90625,
+          "device_memory_stats": {}
+        },
+        "after_prediction": {
+          "process_peak_rss_mb": 1362.90625,
+          "device_memory_stats": {}
+        }
+      },
+      "timings": {
+        "data_transfer_seconds": 0.005245583597570658,
+        "first_jit_compile_plus_eval_seconds": 0.35626258281990886,
+        "steady_objective_eval_seconds": {
+          "repeats": 5,
+          "seconds": [
+            0.0017960420809686184,
+            0.0018137497827410698,
+            0.001691207755357027,
+            0.001624000258743763,
+            0.0016290000639855862
+          ],
+          "mean_seconds": 0.0017107999883592129,
+          "median_seconds": 0.001691207755357027,
+          "min_seconds": 0.001624000258743763,
+          "max_seconds": 0.0018137497827410698
+        },
+        "objective_and_gradient_eval_seconds": {
+          "repeats": 3,
+          "seconds": [
+            0.004522459115833044,
+            0.0044042496010661125,
+            0.004221541807055473
+          ],
+          "mean_seconds": 0.004382750174651544,
+          "median_seconds": 0.0044042496010661125,
+          "min_seconds": 0.004221541807055473,
+          "max_seconds": 0.004522459115833044
+        },
+        "limited_iteration_lbfgs_seconds": 3.6838540001772344,
+        "batched_prior_prediction_seconds": 0.16706466674804688,
+        "batched_posterior_prediction_seconds": 1.2667890843003988
+      },
+      "outputs": {
+        "first_objective": 14.130762433497338,
+        "first_gradient_norm": 0.016572521929460023,
+        "unpenalized_total_log_likelihood": -1087994.7415293418,
+        "objective_from_objective_ll": 14.130762433497338,
+        "lbfgs": {
+          "error": 0.005248568654096543,
+          "failed_linesearch": false,
+          "gradient_norm": 0.005248568654096543,
+          "iterations": 5,
+          "objective": 14.129209529019711
+        },
+        "prior_prediction_shape": [
+          77000,
+          5
+        ],
+        "posterior_prediction_shape": [
+          77000,
+          5
+        ],
+        "posterior_row_sum_max_abs_error": 2.220446049250313e-15
+      },
+      "chunked_objective": {
+        "implemented": false,
+        "reason": "This benchmark harness first measures exact full-batch fitting. No chunked objective is enabled unless target-scale peak memory is shown to be problematic in benchmark output."
+      }
+    },
+    {
+      "device": {
+        "id": 0,
+        "platform": "cpu",
+        "device_kind": "cpu"
+      },
+      "n_classes": 7,
+      "shapes": {
+        "Y": [
+          77000,
+          10
+        ],
+        "X": [
+          77000,
+          50
+        ],
+        "A": [
+          51,
+          6
+        ],
+        "D": [
+          6,
+          10
+        ],
+        "cutpoint_base": [
+          10
+        ],
+        "cutpoint_gap_raw": [
+          10,
+          3
+        ],
+        "largest_core_temporary": {
+          "response_accumulator": [
+            77000,
+            7
+          ],
+          "item_probabilities": [
+            7,
+            10,
+            5
+          ]
+        }
+      },
+      "memory": {
+        "after_data_transfer": {
+          "process_peak_rss_mb": 1362.90625,
+          "device_memory_stats": {}
+        },
+        "after_first_jit_eval": {
+          "process_peak_rss_mb": 1362.90625,
+          "device_memory_stats": {}
+        },
+        "after_gradient_eval": {
+          "process_peak_rss_mb": 1362.90625,
+          "device_memory_stats": {}
+        },
+        "after_limited_lbfgs": {
+          "process_peak_rss_mb": 1385.140625,
+          "device_memory_stats": {}
+        },
+        "after_prediction": {
+          "process_peak_rss_mb": 1385.140625,
+          "device_memory_stats": {}
+        }
+      },
+      "timings": {
+        "data_transfer_seconds": 0.005407166667282581,
+        "first_jit_compile_plus_eval_seconds": 0.33402737509459257,
+        "steady_objective_eval_seconds": {
+          "repeats": 5,
+          "seconds": [
+            0.0018727919086813927,
+            0.0017998749390244484,
+            0.001827083993703127,
+            0.0018382919952273369,
+            0.0018394999206066132
+          ],
+          "mean_seconds": 0.0018355085514485836,
+          "median_seconds": 0.0018382919952273369,
+          "min_seconds": 0.0017998749390244484,
+          "max_seconds": 0.0018727919086813927
+        },
+        "objective_and_gradient_eval_seconds": {
+          "repeats": 3,
+          "seconds": [
+            0.005131083074957132,
+            0.0054631661623716354,
+            0.005343875382095575
+          ],
+          "mean_seconds": 0.005312708206474781,
+          "median_seconds": 0.005343875382095575,
+          "min_seconds": 0.005131083074957132,
+          "max_seconds": 0.0054631661623716354
+        },
+        "limited_iteration_lbfgs_seconds": 3.400914208032191,
+        "batched_prior_prediction_seconds": 0.1729412921704352,
+        "batched_posterior_prediction_seconds": 1.2134424997493625
+      },
+      "outputs": {
+        "first_objective": 14.375987730774366,
+        "first_gradient_norm": 0.01587525322960562,
+        "unpenalized_total_log_likelihood": -1106857.0043936118,
+        "objective_from_objective_ll": 14.375987730774366,
+        "lbfgs": {
+          "error": 0.005994331776350783,
+          "failed_linesearch": false,
+          "gradient_norm": 0.005994331776350783,
+          "iterations": 5,
+          "objective": 14.374008414003137
+        },
+        "prior_prediction_shape": [
+          77000,
+          7
+        ],
+        "posterior_prediction_shape": [
+          77000,
+          7
+        ],
+        "posterior_row_sum_max_abs_error": 2.220446049250313e-15
+      },
+      "chunked_objective": {
+        "implemented": false,
+        "reason": "This benchmark harness first measures exact full-batch fitting. No chunked objective is enabled unless target-scale peak memory is shown to be problematic in benchmark output."
+      }
+    }
+  ],
+  "dtype_comparison": {
+    "device": {
+      "id": 0,
+      "platform": "cpu",
+      "device_kind": "cpu"
+    },
+    "subset_n": 5000,
+    "n_classes": 3,
+    "mean_log_likelihood_difference": 1.9013799068545723e-07,
+    "max_item_probability_difference": 7.324596812408046e-08,
+    "max_posterior_membership_difference": 1.4401652799200804e-06,
+    "float64_nonfinite": false,
+    "float32_nonfinite": false,
+    "objective64": 13.678593445421095,
+    "objective32": 13.678593635559082
+  },
+  "notes": [
+    "Benchmarks use exact full-batch objectives and LBFGS; no stochastic minibatch optimizer is used.",
+    "Peak process RSS is monotonic per process. Device memory is reported only when the JAX backend exposes memory_stats()."
+  ],
+  "completed_at": "2026-06-22T16:15:19.940047+00:00"
+}
